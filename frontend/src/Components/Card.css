@@ -1,4 +1,5 @@
 .card {
+    position: relative;
     display: flex;
     flex-direction: column;
     border: 1px solid #ccc;
@@ -6,11 +7,12 @@
     margin: 8px;
     box-sizing: border-box;
     background-image: linear-gradient(rgb(255, 255, 255) 50%, #1f2028 50%);
+    white-space: pre-line;
+    text-align: center; 
 }
 
 .card-icon{
-    height: 150px;
-    text-align: center;     
+    height: 150px;        
 }
 
 h3{    
@@ -31,11 +33,26 @@ h3{
     width: 100%;  
 }
 
-.succsess{
+input{
+    position: absolute;  
+    inset: 0;  
+    height: inherit;  
+    background-color: aqua;
+    opacity: 0%;
+}
+
+.success{
     background-image: linear-gradient(rgb(132, 255, 132) 0%, #1f2028 100%);
     color: #0f6a1f;
+}
+.success p, input{
+    color: #000000;
 }
 
 .error{
     background-image: linear-gradient(rgb(255, 132, 132) 0%, #1f2028 100%);
+    color: rgb(126, 67, 67);
+}
+.error p, input{
+    color: #000000;
 }

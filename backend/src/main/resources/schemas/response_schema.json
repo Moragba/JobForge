@@ -1,0 +1,47 @@
+{
+  "type": "OBJECT",
+  "properties": {
+    "subject": {
+      "type": "STRING",
+      "description": "Fette Betreffzeile, z.B. Bewerbung als Softwareentwickler, aber am besten immer die Stelle aus der Stellenanzeige verwenden"
+    },
+    "salutation": {
+      "type": "STRING",
+      "description": "Anrede, z.B. Sehr geehrte Damen und Herren, aber am besten immer die Anrede aus der Stellenanzeige verwenden, wenn vorhanden"
+    },
+    "sections": {
+      "type": "ARRAY",
+      "description": "Chronologische Abschnitte des Anschreibens (abwechselnd Fließtext-Absätze und Bulletpoint-Listen)",
+      "items": {
+        "type": "OBJECT",
+        "properties": {
+          "paragraph": {
+            "type": "STRING",
+            "description": "Normaler Fließtext-Absatz (Einleitung, Überleitung, Schlusssatz oder Links). Leer lassen, wenn dieser Abschnitt eine Liste ist."
+          },
+          "bullets": {
+            "type": "ARRAY",
+            "description": "Optionale Liste von Bulletpoints mit fettgedrucktem Thema und Doppelpunkt, z.B. 'Datenbanken & SQL (Note 1,1): Konzeption...'",
+            "items": {
+              "type": "OBJECT",
+              "properties": {
+                "title": { "type": "STRING", "description": "Fettgedrucktes Schlagwort vor dem Doppelpunkt" },
+                "text": { "type": "STRING", "description": "Erklärender Text nach dem Doppelpunkt" }
+              },
+              "required": ["title", "text"]
+            }
+          }
+        }
+      }
+    },
+    "closing": {
+      "type": "STRING",
+      "description": "Grußformel, z.B. Mit freundlichen Grüßen"
+    },
+    "signatureName": {
+      "type": "STRING",
+      "description": "Vollständiger Name des Bewerbers aus den Dokumenten"
+    }
+  },
+  "required": ["subject", "salutation", "sections", "closing", "signatureName"]
+}

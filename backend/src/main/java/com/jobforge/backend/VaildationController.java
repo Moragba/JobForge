@@ -1,13 +1,14 @@
 package com.jobforge.backend;
 
 import java.io.InputStream;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,22 +16,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 
 
-@RestController
-//Frontend den Zugriff erlauben, da es auf einem anderen Port läuft
-@CrossOrigin(origins = "http://localhost:8091")
-public class TestController {
-    
-    //Test endpoint to check if the backend is working
-    @GetMapping("/")
-    public String helloWorld() {       
-        return "Hello World!";
-    }
-    
-    @GetMapping("/api/test")
-    public Map<String, String> getMethodName() {
-        Map<String, String> response = new HashMap<>();
-        response.put("message", "Backend wurde erfolgreich angesprochen und das ist die Antwort");
-        return response;
+
+@RestController 
+public class VaildationController {
+    private final SessionData sessionData;
+
+    public VaildationController(SessionData sessionData) {
+        this.sessionData = sessionData;
     }
 
     //bekommt die Files vom backend zur Validierung
@@ -49,12 +41,29 @@ public class TestController {
         if(!isFileSizeValid) return "error: mindestens eine Datei ist zu Groß";
         if(!isfileTypeAllowed) return "error: Das Format mindestens einer Datei ist nicht erlaubt";
         if(!isFilePathValid) return "error: Dateipfad ist ungültig";
-
+        
+        
+        for(MultipartFile file : entity){            
+            try{
+                StoredFile inputStoredFile = new StoredFile(file.getOriginalFilename(), file.getBytes(), file.getSize());
+                List<StoredFile> storedFiles = sessionData.getFileData();
+                if(storedFiles.stream().anyMatch(storedFile -> storedFile.fileName().equals(file.getOriginalFilename()))){
+                    System.out.println("Datei mit dem Namen " + file.getOriginalFilename() + " wurde bereits hochgeladen");
+                    return "error: Datei mit dem Namen " + file.getOriginalFilename() + " wurde bereits hochgeladen";
+                }else{
+                    sessionData.addFileData(inputStoredFile);
+                }
+            }catch(Exception ex){
+                System.out.println(ex);
+            }            
+        }
         return "success";
     }
+
+    
     //Validierung der Anzahl der Files (max: 10)
     private boolean validateFileCount(MultipartFile[] e){
-        if(e.length >= 10) {
+        if(e.length > 10) {
             return false;
         }else{
             return true;
@@ -164,4 +173,18 @@ public class TestController {
         }
         return true;
     }
+
+    //bekommt Textbausteine zur Validierung
+    @PostMapping("/api/userdata")
+    public ResponseEntity validateUserData(@RequestBody Map<String, String> entity) {
+        try{
+            sessionData.addUserData(entity.get("fieldName"), entity.get("fieldValue"));
+            return ResponseEntity.ok("Success");
+        }catch(Exception ex){
+            System.out.println(ex);
+            return ResponseEntity.badRequest().body("Error: " + ex.getMessage());
+        }
+        
+    }
+    
 }

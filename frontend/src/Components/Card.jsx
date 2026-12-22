@@ -1,13 +1,39 @@
+import { useState } from 'react';
 import './Card.css';
 
 export default function Card({
-    cardTitle,
-    cardContent,
+    
+
+    cardTitle,    
     multipleFiles,
     fileName,
-}) {    
-    const handleFileChange = (event) => {
+}) {
+    const [cardContentText, setcardContentText] = useState("Click oder Drag&Drop \n zum Hochladen");
+    const cardContentTextStateLoading = "Lade..."
+    const cardContentTextStateSuccess = "Daten geladen"
+    const cardContentTextStateError = "Beim Laden ist ein Fehler Aufgetreten:"
+
+
+    const [uploadState, setuploadState] = useState("");
+
+    const handleChange = (event) => {
         const files = Array.from(event.target.files);
+        handleFileChange(files)
+        event.target.value = "";
+    }
+
+    const handleDrag = (event) =>{
+        event.preventDefault();        
+    }
+    const handleDrop = (event) =>{
+        event.preventDefault();
+        const files = Array.from(event.dataTransfer.files);
+        handleFileChange(files);
+        event.target.value = "";
+    }
+
+    const handleFileChange = (files) => {
+        
 
         //zum senden vorbereiten
         let formFiles = new FormData();
@@ -17,24 +43,26 @@ export default function Card({
 
         // Senden an backend zur weiteren Validierung
         try{
-            fetch("http://localhost:8090/api/upload", {
+            setcardContentText(cardContentTextStateLoading)
+            fetch("/api/upload", {
                 method: "POST",
                 body: formFiles
             }).then((response) =>{
                 if(!response.ok){
-                    console.log(response.status);
+                    //console.log(response.status);
                 }
                 return response.text();               
             }).then((textData) => {
                 if(textData.includes("success")){
-                    //handle greenschift
-                    // handle x button
-                    //handling mit react states machen warscheinlich irghenwie classname oder so in dom manipulieren
+                    setuploadState("success");
+                    setcardContentText(cardContentTextStateSuccess)
+                    // TODO handle x button
                 }
-                if(textData.includes("success")){
-                    //handle redshit and deactivation for 1 sekond
+                if(textData.includes("error")){
+                    setuploadState("error");
+                    setcardContentText(cardContentTextStateError + "\n" +  textData.replace("error: ", ""))
                 }
-                console.log(textData);                
+                //console.log(textData);                
             }).catch((ex) => {
                 console.log(ex);
             })
@@ -46,21 +74,23 @@ export default function Card({
     
 
     return(
-        <div className="card">
+        <div className={"card " + uploadState}>
             <div className="card-icon">
                 <h3>{cardTitle}</h3>                
             </div>
             <div className="card-content">
-                <p>{cardContent}</p>
-                <input 
+                <p>{cardContentText}</p>                
+            </div>
+            <input 
                 type="file" 
                 multiple={multipleFiles} 
                 id={fileName} 
                 name={fileName} 
                 accept=".pdf,.doc,.docx"
-                onChange={handleFileChange}
-                />
-            </div>
+                onChange={handleChange}
+                onDragOver={handleDrag}
+                onDrop={handleDrop}
+            />
         </div>
     )
 }
